@@ -4,7 +4,6 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import tsConfigPaths from "vite-tsconfig-paths";
 
 // Vite config for TanStack Start, deployed on Vercel.
 // `nitro` runs only on `vite build` and uses the `vercel` preset, which emits
@@ -27,6 +26,7 @@ export default defineConfig(({ command, mode }) => {
     ),
     css: { transformer: "lightningcss" },
     resolve: {
+      tsconfigPaths: true,
       alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
       dedupe: [
         "react",
@@ -40,10 +40,9 @@ export default defineConfig(({ command, mode }) => {
     optimizeDeps: {
       include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime"],
     },
-    server: { host: "::", port: 8080 },
+    server: { host: true, port: 8080 },
     plugins: [
       tailwindcss(),
-      tsConfigPaths({ projects: ["./tsconfig.json"] }),
       tanstackStart({
         // Redirect TanStack Start's bundled server entry to src/server.ts (SSR error wrapper).
         server: { entry: "server" },

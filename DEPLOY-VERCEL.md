@@ -8,6 +8,7 @@ O projeto é independente de plataforma: `vite.config.ts` usa o preset `vercel` 
 2. No **SQL Editor**, rode em ordem:
    - `supabase/setup.sql` (schema, RLS e policies; equivale a `drizzle/migrations/`)
    - `supabase/seed.sql` (conteúdo migrado: categorias, posts, especialidades e WhatsApp)
+   - `supabase/seed-blog.sql` (7 artigos novos do blog; opcional)
 3. Em **Authentication → URL Configuration**, defina **Site URL** e **Redirect URLs** com o domínio da Vercel.
 4. Crie sua conta em `/admin` (aba "Criar conta"), confirme o e-mail e dê o papel de admin no SQL Editor:
 
