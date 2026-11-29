@@ -245,3 +245,30 @@
   .bl-cover img,.bl-more svg{transition:none}
   .bl-skeleton{animation:none}
 }
+
+/* ==========================================================================
+   Especialidades
+   ========================================================================== */
+.spec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.spec-card{display:flex;flex-direction:column;align-items:flex-start;padding:30px 28px 26px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);transition:border-color .2s,box-shadow .2s,transform .2s}
+.spec-card:hover{border-color:color-mix(in oklch,var(--secondary) 55%,var(--border));box-shadow:0 18px 40px -26px oklch(0.27 0.05 160 / .35);transform:translateY(-2px)}
+.spec-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:var(--muted);color:var(--primary);margin-bottom:20px}
+.spec-photo{width:100%;height:170px;border-radius:var(--radius);margin-bottom:20px}
+.spec-card h3{font-size:22px;font-weight:650;margin:0 0 10px}
+.spec-card p{margin:0 0 8px;color:var(--muted-foreground);font-size:14.5px;line-height:1.65}
+.spec-card .spec-detail{font-size:13px;opacity:.85}
+.spec-link{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:18px;font-size:14px;font-weight:700;color:var(--primary)}
+.spec-link svg{transition:transform .2s}
+.spec-card:hover .spec-link svg{transform:translateX(4px)}
+.spec-link:focus-visible{outline:2px solid var(--secondary);outline-offset:3px}
+.spec-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.spec-steps li{padding-top:22px;border-top:2px solid var(--primary)}
+.spec-steps span{display:block;font-size:13px;font-weight:800;letter-spacing:2px;color:var(--secondary);margin-bottom:14px}
+.spec-steps h3{font-size:21px;font-weight:650;margin:0 0 10px}
+.spec-steps p{margin:0;color:var(--muted-foreground);line-height:1.7;font-size:15px}
+@media(max-width:1000px){.spec-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+  .spec-grid{grid-template-columns:1fr;gap:16px}
+  .spec-card{padding:24px 22px 22px}
+  .spec-steps{grid-template-columns:1fr;gap:26px}
+}
