@@ -272,3 +272,34 @@
   .spec-card{padding:24px 22px 22px}
   .spec-steps{grid-template-columns:1fr;gap:26px}
 }
+
+/* Especialidades: nota compartilhada e lista da home */
+.spec-card{scroll-margin-top:110px}
+.spec-card:target{border-color:var(--secondary);box-shadow:0 0 0 3px color-mix(in oklch,var(--secondary) 18%,transparent)}
+.spec-note{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:-14px 0 36px;padding:14px 18px;border-left:3px solid var(--secondary);background:var(--muted);border-radius:0 var(--radius) var(--radius) 0;font-size:14.5px;color:var(--foreground)}
+.spec-note svg{color:var(--secondary);flex-shrink:0}
+.spec-note a{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-weight:700;color:var(--primary)}
+.spec-note a:hover{text-decoration:underline;text-underline-offset:3px}
+
+.spec-home{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:80px;align-items:start}
+.spec-home-intro{position:sticky;top:120px}
+.spec-home-intro .section-heading{margin-bottom:28px}
+.spec-home-actions{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.spec-home-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 44px;border-bottom:1px solid var(--border)}
+.spec-home-list li{border-top:1px solid var(--border)}
+.spec-home-item{display:flex;align-items:flex-start;gap:16px;padding:22px 0;transition:background .15s}
+.spec-home-item .spec-icon{width:46px;height:46px;margin:0;flex-shrink:0;transition:background .2s,color .2s}
+.spec-home-item strong{display:block;font-size:18px;font-weight:650;line-height:1.25;margin-bottom:5px;transition:color .15s}
+.spec-home-item small{display:block;font-size:14px;line-height:1.6;color:var(--muted-foreground)}
+.spec-home-item:hover strong{color:var(--secondary)}
+.spec-home-item:hover .spec-icon{background:var(--primary);color:var(--primary-foreground)}
+.spec-home-item:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
+@media(max-width:1100px){
+  .spec-home{grid-template-columns:1fr;gap:40px}
+  .spec-home-intro{position:static}
+}
+@media(max-width:700px){
+  .spec-home-list{grid-template-columns:1fr}
+  .spec-home-list li:last-child{border-bottom:0}
+  .spec-note a{margin-left:0}
+}
