@@ -1,13 +1,135 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { InnerHero, SectionHeading, useSite } from '@/components/site';
+import { Search } from 'lucide-react';
+import { ContactStrip, InnerHero, useSite } from '@/components/site';
+import { ArticleCard, FeaturedCard } from '@/components/blog';
+import { normalize } from '@/lib/blog';
 import { metadata } from '@/lib/site';
-import care from '@/assets/care.jpg.asset.json';
-import doctor from '@/assets/doctor.jpg.asset.json';
-import dentistry from '@/assets/dentistry.jpg.asset.json';
-import hero from '@/assets/hero.jpg.asset.json';
-export const Route=createFileRoute('/blog/')({head:()=>metadata('Blog de saúde e bem-estar','Conteúdos da VivaMed sobre saúde, odontologia, prevenção e bem-estar.','/blog'),component:Blog});
-const covers=[care.url, dentistry.url, doctor.url, hero.url];
-export function ArticleCard({post,index=0}:{post:{id:string;title:string;subtitle:string;slug:string;category:string;cover_url:string|null;published_at:string|null;body:string};index?:number}){return <Link to="/blog/$slug" params={{slug:post.slug}} className="article-card"><img src={post.cover_url??covers[index%covers.length]} alt="" loading="lazy"/><div className="article-card-body"><small>{post.category} · {post.published_at?new Date(post.published_at).toLocaleDateString('pt-BR'):'Em breve'} · {Math.max(1,Math.ceil(post.body.split(/\s+/).length/220))} min</small><h3>{post.title}</h3><p>{post.subtitle}</p></div></Link>}
-function Blog(){const {data}=useSite();const [q,setQ]=useState('');const [cat,setCat]=useState('Todos');const posts=(data?.posts??[]).filter(p=>(cat==='Todos'||p.category===cat)&&`${p.title} ${p.subtitle}`.toLowerCase().includes(q.toLowerCase()));return <><InnerHero eyebrow="Blog" title="Conversas sobre o que importa: você." description="Saúde, cuidado e bem-estar em conteúdos para acompanhar o seu dia a dia."/><section className="section section-white"><div className="container-wide"><SectionHeading eyebrow="CONTEÚDO VIVAMED" title="Para ler com calma"/><div className="blog-tools"><div className="category-list"><Button variant="outline" onClick={()=>setCat('Todos')} className={cat==='Todos'?'selected':''}>Todos</Button>{(data?.categories??[]).map(x=><Button variant="outline" key={x.id} onClick={()=>setCat(x.name)} className={cat===x.name?'selected':''}>{x.name}</Button>)}</div><input aria-label="Buscar artigos" value={q} onChange={e=>setQ(e.target.value)} placeholder="Buscar artigos..."/></div>{posts.length?<div className="editorial-row">{posts.map((p,i)=><ArticleCard key={p.id} post={p} index={i}/>)}</div>:<p>Nenhum artigo encontrado.</p>}</div></section></>}
+
+const PAGE_SIZE = 9;
+
+export const Route = createFileRoute('/blog/')({
+  validateSearch: (search: Record<string, unknown>): { categoria?: string } =>
+    typeof search['categoria'] === 'string' && search['categoria'] ? { categoria: search['categoria'] } : {},
+  head: () =>
+    metadata(
+      'Blog de saúde e bem-estar',
+      'Conteúdos da VivaMed sobre saúde, odontologia, prevenção e bem-estar.',
+      '/blog',
+    ),
+  component: Blog,
+});
+
+function Blog() {
+  const { data, isLoading } = useSite();
+  const { categoria } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [query, setQuery] = useState('');
+  const [visible, setVisible] = useState(PAGE_SIZE);
+
+  const cat = categoria ?? 'Todos';
+  const posts = data?.posts ?? [];
+  const categories = (data?.categories ?? []).filter((c) => posts.some((p) => p.category === c.name));
+
+  const needle = normalize(query.trim());
+  const filtered = posts.filter(
+    (p) =>
+      (cat === 'Todos' || p.category === cat) &&
+      (!needle || normalize(`${p.title} ${p.subtitle} ${p.category}`).includes(needle)),
+  );
+  const featured = cat === 'Todos' && !needle ? filtered[0] : undefined;
+  const list = featured ? filtered.slice(1) : filtered;
+  const shown = list.slice(0, visible);
+
+  const pick = (name: string) => {
+    setVisible(PAGE_SIZE);
+    void navigate({ search: name === 'Todos' ? {} : { categoria: name }, replace: true });
+  };
+
+  return (
+    <>
+      <InnerHero
+        eyebrow="Blog"
+        title="Conversas sobre o que importa: você."
+        description="Saúde, cuidado e bem-estar em conteúdos para acompanhar o seu dia a dia."
+      />
+      <section className="section section-white bl-section">
+        <div className="container-wide">
+          <div className="bl-toolbar">
+            <div className="bl-chips" role="group" aria-label="Filtrar por categoria">
+              {['Todos', ...categories.map((c) => c.name)].map((name) => (
+                <button key={name} type="button" className="bl-chip" aria-pressed={cat === name} onClick={() => pick(name)}>
+                  {name}
+                </button>
+              ))}
+            </div>
+            <label className="bl-search">
+              <Search size={16} aria-hidden="true" />
+              <input
+                type="search"
+                aria-label="Buscar artigos"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setVisible(PAGE_SIZE);
+                }}
+                placeholder="Buscar artigos"
+              />
+            </label>
+          </div>
+
+          {isLoading ? (
+            <div className="bl-grid" aria-busy="true">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="bl-skeleton" />
+              ))}
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="bl-empty">
+              <h2>Nenhum artigo encontrado</h2>
+              <p>
+                {posts.length === 0
+                  ? 'Em breve teremos novos conteúdos por aqui.'
+                  : 'Tente outra categoria ou outro termo de busca.'}
+              </p>
+              {posts.length > 0 && (
+                <button
+                  type="button"
+                  className="bl-chip"
+                  onClick={() => {
+                    setQuery('');
+                    pick('Todos');
+                  }}
+                >
+                  Ver todos os artigos
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              {featured && <FeaturedCard post={featured} />}
+              {shown.length > 0 && (
+                <>
+                  {featured && <h2 className="bl-list-title">Mais artigos</h2>}
+                  <div className="bl-grid">
+                    {shown.map((p) => (
+                      <ArticleCard key={p.id} post={p} />
+                    ))}
+                  </div>
+                </>
+              )}
+              {list.length > visible && (
+                <div className="bl-loadmore">
+                  <button type="button" className="bl-chip" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
+                    Mostrar mais artigos
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+      <ContactStrip />
+    </>
+  );
+}
