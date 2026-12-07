@@ -41,3 +41,14 @@ As imagens ficam em `public/images/` e são servidas em `/images/<arquivo>`. Arq
 
 - Nunca commite o `.env` nem use a chave `service_role` em variáveis `VITE_*`.
 - `.vercel/` é saída de build local — não commitar.
+
+## Diagnóstico: o site está vazio?
+
+Abra `https://SEU-SITE.vercel.app/api/health`. A página mostra, sem expor segredos:
+- quais variáveis de ambiente existem (`true`/`false`);
+- a qual projeto Supabase o site está ligado (`projeto_supabase`);
+- quantas linhas públicas cada tabela devolve ou o erro do banco.
+
+Sem variáveis ou com o banco vazio, o site abre com o **conteúdo de reserva** (`src/lib/fallback-content.ts`: 13 especialidades e 11 artigos). Quando o banco tiver conteúdo publicado, ele passa a ter prioridade. Para popular o banco de uma vez, rode `supabase/tudo-em-um.sql` no SQL Editor (pode rodar mais de uma vez).
+
+As variáveis `VITE_*` precisam existir **antes do build**; se você cadastrá-las depois, faça Redeploy.
