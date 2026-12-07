@@ -45,9 +45,9 @@ export function iconFor(title: string): LucideIcon {
 export function SpecialtyIcon({ title, size = 26 }: { title: string; size?: number }) {
   const Icon = iconFor(title);
   return (
-    <span className="spec-icon" aria-hidden="true">
-      <Icon size={size} strokeWidth={1.6} />
-    </span>
+ <span className="inline-flex items-center justify-center" aria-hidden="true">
+  <Icon size={size} strokeWidth={1.6} />
+</span>
   );
 }
 
